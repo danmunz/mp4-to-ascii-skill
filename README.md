@@ -6,11 +6,19 @@ Uses Unicode block characters (`░▒▓█`) with 256-color ANSI to produce a 
 look. Rendering is based on the approach from
 [video-to-ascii](https://github.com/joelibaceta/video-to-ascii).
 
+Supports MP4, MOV, AVI, WEBM, MKV, M4V, and other formats OpenCV can read.
+
 ## Quick start
 
 ```bash
-# Build a .frames file from an MP4
-uv run python -m mp4_to_ascii.build_frames video.mp4
+# Probe the video to see dimensions and get crop suggestions
+uv run python -m mp4_to_ascii.build_frames video.mp4 --probe
+
+# Preview a single frame to test settings (instant)
+uv run python -m mp4_to_ascii.build_frames video.mp4 --preview --crop 270,270,25,25
+
+# Build the full .frames file
+uv run python -m mp4_to_ascii.build_frames video.mp4 --crop 270,270,25,25
 
 # Play it
 uv run python -m mp4_to_ascii.play_animation video.frames
@@ -21,8 +29,8 @@ uv run python -m mp4_to_ascii.play_animation video.frames
 Requires Python 3.10+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone <this-repo> ~/projects/mp4-to-ascii-skill
-cd ~/projects/mp4-to-ascii-skill
+git clone https://github.com/danmunz/mp4-to-ascii-skill.git
+cd mp4-to-ascii-skill
 uv sync
 ```
 
@@ -36,6 +44,35 @@ mp4-to-ascii-play video.frames
 
 ## Usage
 
+### Probing video dimensions
+
+Check a video's dimensions and get crop suggestions before building:
+
+```bash
+uv run python -m mp4_to_ascii.build_frames video.mp4 --probe
+```
+
+Output:
+```
+  video.mp4
+    Dimensions: 1280x720
+    FPS: 24, Frames: 240, Duration: 10.0s
+    Center crop suggestions:
+      Light:  --crop 160,160,90,90  -> 960x540
+      Medium: --crop 320,320,90,90  -> 640x540
+      Heavy:  --crop 426,426,180,180  -> 428x360
+```
+
+### Previewing
+
+Render a single frame to test crop/size settings instantly:
+
+```bash
+uv run python -m mp4_to_ascii.build_frames video.mp4 --preview
+uv run python -m mp4_to_ascii.build_frames video.mp4 --preview --crop 270,270,25,25
+uv run python -m mp4_to_ascii.build_frames video.mp4 --preview --crop 270,270,25,25 --rows 30
+```
+
 ### Building frames
 
 ```bash
@@ -48,12 +85,14 @@ uv run python -m mp4_to_ascii.build_frames video.mp4 --crop 270,270,25,25
 # Custom size and FPS
 uv run python -m mp4_to_ascii.build_frames video.mp4 --rows 30 --fps 10
 
-# Batch convert all MP4s in current directory
+# Batch convert all videos in current directory
 uv run python -m mp4_to_ascii.build_frames
 
 # Output to a specific directory
 uv run python -m mp4_to_ascii.build_frames video.mp4 -o ./output/
 ```
+
+The `.frames` file is saved next to the input video by default.
 
 ### Playing animations
 
@@ -98,13 +137,25 @@ kill $ANIM_PID   # clean shutdown, restores terminal
 | `--cols` | 160 | Terminal columns (2 chars per cell = 80 cells) |
 | `--fps` | 12 | Target frames per second |
 | `--crop` | 0 | Pixels to crop: `ALL`, `LR,TB`, or `L,R,T,B` |
-| `-o` | `.` | Output directory |
+| `-o` | input dir | Output directory |
+| `--probe` | — | Print video dimensions and crop suggestions |
+| `--preview` | — | Render one frame to test settings |
 
 ### play_animation
 
 | Flag | Default | Description |
 |------|---------|-------------|
 | `--once` | false | Play once instead of looping |
+
+## AI CLI skill
+
+This repo includes skill definitions for multiple AI CLI agents:
+
+| File | CLI |
+|------|-----|
+| `skill.md` | GitHub Copilot CLI |
+| `CLAUDE.md` | Claude Code |
+| `GEMINI.md` | Gemini CLI |
 
 ## Credits
 
