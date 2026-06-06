@@ -4,13 +4,35 @@ Convert MP4 videos into terminal ASCII art animations using colored Unicode bloc
 characters (░▒▓█) with 256-color ANSI. Produces `.frames` files that can be played
 back in any terminal with zero dependencies.
 
+Supports MP4, MOV, AVI, WEBM, MKV, M4V, and other formats OpenCV can read.
+
 ## Commands
 
-### Build frames from an MP4
+All commands run from `~/projects/mp4-to-ascii-skill/`.
+
+### Probe video dimensions
+
+Check dimensions and get crop suggestions before building:
 
 ```bash
 cd ~/projects/mp4-to-ascii-skill
-uv run python -m mp4_to_ascii.build_frames <video.mp4> [options]
+uv run python -m mp4_to_ascii.build_frames <video> --probe
+```
+
+### Preview a single frame
+
+Render one frame to test crop/size settings instantly:
+
+```bash
+cd ~/projects/mp4-to-ascii-skill
+uv run python -m mp4_to_ascii.build_frames <video> --preview --crop L,R,T,B
+```
+
+### Build frames from a video
+
+```bash
+cd ~/projects/mp4-to-ascii-skill
+uv run python -m mp4_to_ascii.build_frames <video> [options]
 ```
 
 Options:
@@ -18,7 +40,9 @@ Options:
 - `--cols N` — terminal columns (default: 160; each cell = 2 chars, so 80 cells)
 - `--fps N` — target FPS (default: 12)
 - `--crop L,R,T,B` — crop pixels from each edge before rendering (zoom effect)
-- `-o DIR` — output directory
+- `-o DIR` — output directory (default: same directory as input file)
+- `--preview` — render one frame and display it instead of full build
+- `--probe` — print video dimensions and crop suggestions, then exit
 
 ### Play a .frames file
 
@@ -42,15 +66,19 @@ kill $ANIM_PID
 
 ## Workflow
 
-1. User provides an MP4 file path
-2. Ask if they want to crop/zoom (helps resolution on small subjects)
-3. Build the `.frames` file with `build_frames`
-4. Offer to play it with `play_animation`
+1. User provides a video file path
+2. **Probe** the video with `--probe` to see dimensions and get crop suggestions
+3. **Preview** with `--preview` (and optional `--crop`) to test the look with one frame
+4. **Build** the full `.frames` file once the settings look good
+5. **Play** with `play_animation`
 
 ## Tips
 
+- Always probe first — the crop suggestions save guesswork
+- Preview before building — rendering 120 frames takes a minute, preview is instant
 - Cropping before rendering effectively zooms in, giving more detail on the subject
 - The `--crop` flag accepts 1 value (all sides), 2 values (LR,TB), or 4 values (L,R,T,B)
 - Lower `--fps` (8-10) reduces file size; higher (15-24) is smoother
 - The `.frames` files are self-contained text — the player needs only Python stdlib
 - Output looks best on dark terminal backgrounds
+- The `.frames` file is saved next to the input video by default

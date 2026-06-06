@@ -47,6 +47,7 @@ def load_frames(path):
 def enter_alt_screen():
     """Switch to alternate screen buffer so animation doesn't pollute scrollback."""
     sys.stdout.write("\033[?1049h")
+    sys.stdout.write("\033[2J")     # clear the alt screen
     sys.stdout.write("\033[?25l")
     sys.stdout.flush()
 
